@@ -71,6 +71,7 @@
     registerServiceWorker,
     loadMyPlayers, resolveSelectedPlayer, setSelectedPlayer, renderChildSwitcher,
     getSessionOrTimeout, showSessionCheckError, setupNavigationFeedback, setupStickyHeader,
+    escapeHtml,
   } from './page-shared.js';
   import { supporterGate } from './supporter.js';
 
@@ -172,13 +173,15 @@
         const monthLabel = monthFmt(p.date);
         if (monthLabel !== currentMonth) {
           currentMonth = monthLabel;
-          html += `<p class="payment-month-heading">${monthLabel}</p>`;
+          html += `<p class="payment-month-heading">${escapeHtml(monthLabel)}</p>`;
         }
+        // Every value here comes from the database (payments.method is typed
+        // by staff in Club Management), so all of it is escaped.
         html += `
           <div class="card payment-row">
             <div>
-              <p class="payment-amount">${money(p.amount)}</p>
-              <p class="payment-meta">${dayFmt(p.date)} &middot; ${p.method || 'Unknown method'}</p>
+              <p class="payment-amount">${escapeHtml(money(p.amount))}</p>
+              <p class="payment-meta">${escapeHtml(dayFmt(p.date))} &middot; ${escapeHtml(p.method || 'Unknown method')}</p>
             </div>
           </div>
         `;

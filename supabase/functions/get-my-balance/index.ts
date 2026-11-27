@@ -25,7 +25,7 @@
 // for the 35 tests already covering this logic) - do not re-derive the
 // balance math here, only adapt DB rows into the shape it expects.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { playerFinance, complianceStatus, complianceReason } from "../_shared/billing.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";

@@ -22,7 +22,7 @@
 // Yoco's Webhooks API / Business Portal - it is not passed per-request
 // the way PayFast's notify_url was.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { playerFinance } from "../_shared/billing.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";

@@ -14,7 +14,7 @@
 // other one-offs). Read with the service-role key, since the calendar
 // tables are only readable by staff directly.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { saDate } from "../_shared/dates.js";
 import { approvedSupporter } from "../_shared/account.js";
 import { buildCorsHeaders } from "../_shared/cors.js";

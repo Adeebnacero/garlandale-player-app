@@ -1,6 +1,32 @@
 Garlandale FC Player Portal — COMPLETE build (notice targeting by age group)
 ================================================================================
 
+SECURITY FIXES, ROUND 1 (November 2026)
+--------------------------------------------------------------------------------
+Nothing changes for guardians or supporters.
+  - Payment history: every value on a payment card is now escaped, so a
+    payment method typed in Club Management can't run code in the app.
+  - Edge Functions: supabase-js is pinned to an exact version
+    (npm:@supabase/supabase-js@2.119.0) instead of whatever esm.sh serves
+    as "@2" on deploy day. Upgrade on purpose: change the version in every
+    index.ts, `deno check supabase/functions/*/index.ts`, then redeploy.
+  - CORS: only the club's domains and this project's Vercel deployments in
+    the garlandalefc team are allowed. localhost is off unless the
+    ALLOW_LOCALHOST_ORIGINS secret is "true" (put it in
+    supabase/functions/.env when running functions locally - never set it
+    on the live project).
+
+To switch it on:
+  1. Deploy every function (they all changed):
+       supabase functions deploy
+  2. Deploy this app as usual (full rebuild). Offline cache is now v22.
+  3. Check: sign in on gfcplayers.co.za and open Home, Payment history and
+     the Shop. A Vercel preview of this project should also still work.
+
+Files: payments.html, service-worker.js (v22),
+supabase/functions/_shared/cors.js (+ cors.test.js, new),
+supabase/functions/*/index.ts (import line), update-my-supporter/index.ts.
+
 MESSAGES PAGE: GROUPED BY DATE, WITH A FILTER BY CHILD (November 2026)
 --------------------------------------------------------------------------------
 So older messages don't bury new ones:

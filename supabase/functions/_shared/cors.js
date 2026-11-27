@@ -17,22 +17,46 @@
 const ALLOWED_ORIGINS = [
   "https://www.gfcplayers.co.za",
   "https://gfcplayers.co.za",
+];
+
+// Local development only. Off unless the ALLOW_LOCALHOST_ORIGINS function
+// secret is "true" (e.g. in supabase/functions/.env for `supabase functions
+// serve`), so a page running on someone's own machine can't call the live
+// functions.
+const LOCALHOST_ORIGINS = [
   "http://localhost:3000",
   "http://127.0.0.1:3000",
   "http://localhost:5500",
   "http://127.0.0.1:5500",
 ];
 
-// Vercel preview deployments for this project look like
-// garlandale-player-app-git-<branch>-<team>.vercel.app or
-// garlandale-player-app-<hash>.vercel.app. Allow any preview URL of THIS
-// specific project (not just any .vercel.app site) so branch previews
-// keep working without opening this up to unrelated origins.
-const PREVIEW_ORIGIN_RE = /^https:\/\/garlandale-player-app[a-z0-9-]*\.vercel\.app$/;
+// Vercel deployments of THIS project, in the club's Vercel team
+// (garlandalefc). Vercel names them:
+//   garlandale-player-app-garlandalefc.vercel.app            (project alias)
+//   garlandale-player-app-<hash>-garlandalefc.vercel.app     (each deployment)
+//   garlandale-player-app-git-<branch>-garlandalefc.vercel.app (branch preview)
+// Ending in "-garlandalefc.vercel.app" is what ties it to the club's team.
+// The previous rule (garlandale-player-app<anything>.vercel.app) also matched
+// projects anyone could create in their own Vercel account.
+// If the project or team is ever renamed, update these two values.
+export const VERCEL_PROJECT = "garlandale-player-app";
+export const VERCEL_TEAM = "garlandalefc";
+const PREVIEW_ORIGIN_RE = new RegExp(
+  `^https://${VERCEL_PROJECT}(-[a-z0-9-]+)?-${VERCEL_TEAM}\\.vercel\\.app$`
+);
 
-function isAllowedOrigin(origin) {
-  if (!origin) return false;
+function envFlag(name) {
+  try {
+    return globalThis.Deno?.env.get(name) === "true";
+  } catch {
+    return false; // no permission to read env (e.g. in tests)
+  }
+}
+
+export function isAllowedOrigin(origin, { allowLocalhost = envFlag("ALLOW_LOCALHOST_ORIGINS") } = {}) {
+  if (!origin || typeof origin !== "string") return false;
   if (ALLOWED_ORIGINS.includes(origin)) return true;
+  if (allowLocalhost && LOCALHOST_ORIGINS.includes(origin)) return true;
   return PREVIEW_ORIGIN_RE.test(origin);
 }
 

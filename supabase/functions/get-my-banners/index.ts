@@ -12,7 +12,7 @@
 // banners - only while the shop is open. Read with the service-role key;
 // guardians can't read the table directly.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { saDate } from "../_shared/dates.js";
 import { pickBanners, bannerView } from "../_shared/banners.js";
 import { approvedSupporter } from "../_shared/account.js";

@@ -12,7 +12,7 @@
 // Reads with the service-role key, always filtered to the caller's own
 // auth user id, so a guardian can never see anyone else's orders.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";
 import { orderView } from "../_shared/store.js";
