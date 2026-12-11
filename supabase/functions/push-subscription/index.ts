@@ -14,7 +14,7 @@
 // given notification is decided at send time (age groups, supporters), not
 // here, so this needs no player/supporter lookup.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";
 import { checkSubscription } from "../_shared/webpush.js";

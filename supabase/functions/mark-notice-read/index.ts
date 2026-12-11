@@ -17,7 +17,7 @@
 // written below is drawn from that same validated set - never from
 // anything the client sends directly.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { approvedSupporter } from "../_shared/account.js";
 import { isForAgeGroup } from "../_shared/audience.js";
 import { buildCorsHeaders } from "../_shared/cors.js";

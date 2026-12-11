@@ -9,7 +9,7 @@
 // Ids rather than "mark everything": a message that arrives while the page
 // is open stays unread until it's actually been shown.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";
 import { cleanIds } from "../_shared/my-messages.js";

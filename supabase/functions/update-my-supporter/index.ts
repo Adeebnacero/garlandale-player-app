@@ -5,7 +5,7 @@
 //
 //   POST { full_name, phone, follows: ["Seniors", "U13"] } -> { ok: true }
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";
 
@@ -36,7 +36,7 @@ Deno.serve(async (req) => {
   let body: unknown;
   try { body = await req.json(); } catch { return json({ error: "Invalid request." }, 400); }
   const parsed = parseSupporterUpdate(body);
-  if (!parsed.ok) return json({ error: parsed.error }, 400);
+  if (!parsed.ok || !parsed.row) return json({ error: parsed.error ?? "Invalid request." }, 400);
 
   const { error } = await adminClient.from("supporters").update(parsed.row).eq("auth_user_id", userId);
   if (error) {

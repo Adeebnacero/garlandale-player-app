@@ -17,7 +17,7 @@
 // intentionally allows seeing all fixtures, past and future; trimming to
 // just what's relevant for display is this endpoint's job.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { saDate } from "../_shared/dates.js";
 import { approvedSupporter } from "../_shared/account.js";
 import { buildCorsHeaders } from "../_shared/cors.js";

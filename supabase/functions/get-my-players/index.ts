@@ -11,7 +11,7 @@
 // number, age group) - not balance/compliance/contact fields, which stay
 // behind the existing per-child endpoints once a child is selected.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { computeAgeGroup } from "../_shared/billing.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";

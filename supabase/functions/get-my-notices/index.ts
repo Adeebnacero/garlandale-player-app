@@ -13,7 +13,7 @@
 // it keeps showing as unread until it's been seen on behalf of all of
 // them, matching the combined badge logic exactly.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { saDate, isCurrentNotice } from "../_shared/dates.js";
 import { approvedSupporter, supporterNoticeFilter } from "../_shared/account.js";
 import { isForAgeGroup } from "../_shared/audience.js";

@@ -12,7 +12,7 @@
 // (tier_id, monthly_fee, documents_complete, notes) - those aren't this
 // endpoint's concern and a player has no reason to see staff-only notes.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { computeAgeGroup, isOver40 } from "../_shared/billing.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";

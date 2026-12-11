@@ -1,6 +1,75 @@
 Garlandale FC Player Portal — COMPLETE build (notice targeting by age group)
 ================================================================================
 
+SECURITY FIXES, ROUND 1 (November 2026)
+--------------------------------------------------------------------------------
+Nothing changes for guardians or supporters.
+  - Payment history: every value on a payment card is now escaped, so a
+    payment method typed in Club Management can't run code in the app.
+  - Edge Functions: supabase-js is pinned to an exact version
+    (npm:@supabase/supabase-js@2.119.0) instead of whatever esm.sh serves
+    as "@2" on deploy day. Upgrade on purpose: change the version in every
+    index.ts, `deno check supabase/functions/*/index.ts`, then redeploy.
+  - CORS: only the club's domains and this project's Vercel deployments in
+    the garlandalefc team are allowed. localhost is off unless the
+    ALLOW_LOCALHOST_ORIGINS secret is "true" (put it in
+    supabase/functions/.env when running functions locally - never set it
+    on the live project).
+
+To switch it on:
+  1. Deploy every function (they all changed):
+       supabase functions deploy
+  2. Deploy this app as usual (full rebuild). Offline cache is now v22.
+  3. Check: sign in on gfcplayers.co.za and open Home, Payment history and
+     the Shop. A Vercel preview of this project should also still work.
+
+Files: payments.html, service-worker.js (v22),
+supabase/functions/_shared/cors.js (+ cors.test.js, new),
+supabase/functions/*/index.ts (import line), update-my-supporter/index.ts.
+
+MESSAGES PAGE: GROUPED BY DATE, WITH A FILTER BY CHILD (November 2026)
+--------------------------------------------------------------------------------
+So older messages don't bury new ones:
+  - The last 7 days show in full at the top.
+  - Older messages are grouped by month ("Earlier in November",
+    "October", ... "December 2025" once the year changes). Each month is
+    a folded bar with a count; tapping it shows one-line previews, and
+    tapping a preview opens the full message in place.
+  - A month with an unread message starts open, with that message
+    opened, so nothing new is ever folded away.
+  - Guardians with messages about more than one child get All / child
+    buttons at the top. Others don't see them.
+  - "Messages are kept for 90 days." at the bottom.
+Reading works as before: everything on the page is marked read when it
+opens.
+
+Nothing on the server changes. Deploy this app as usual (full rebuild).
+Offline cache is now v21.
+
+Files: messages.html, messages-view.js (new, + messages-view.test.js:
+  node --test messages-view.test.js), styles.css, service-worker.js (v21).
+
+MESSAGES: EASIER TO SPOT (November 2026)
+--------------------------------------------------------------------------------
+The small gold dot on the menu button is gone. Guardians now see:
+  - An envelope in the top bar of every page, with the unread count on it
+    in gold. It's always there (no number when everything's read), so
+    Messages is one tap away without opening the side panel.
+  - On Home, a "You have 2 new messages" strip at the very top, straight
+    under the header and above any banner, while anything is unread.
+    Tapping it opens Messages.
+Supporters and accounts with no linked child don't see either.
+
+Home's top bar now has the crest and "Garlandale FC" on the left, with
+Messages, Refresh and the menu on the right.
+
+Nothing on the server changes. Deploy this app as usual (full rebuild).
+Offline cache is now v20 (v19 had the strip below the banner).
+
+Files: page-shared.js (updateMessagesNav), styles.css, service-worker.js
+(v20), and the top bar in home, calendar, fixtures, loyalty, notices,
+profile and shop.html (home.html also gets the strip).
+
 SHOP: WHO EACH ITEM IS FOR (November 2026)
 --------------------------------------------------------------------------------
 Guardians with more than one child now choose who each shop item is for:

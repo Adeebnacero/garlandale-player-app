@@ -6,7 +6,7 @@
 // get-my-notice-count) rather than folding this into a bigger response
 // every page would otherwise need to fetch.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";
 import { resolveRequestedPlayerId } from "../_shared/resolve-player.js";

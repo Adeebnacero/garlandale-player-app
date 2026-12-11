@@ -12,7 +12,7 @@
 // should see: hidden products and closed pre-orders are left out, and
 // exact stock is only revealed when it's low (see _shared/store.js).
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { approvedSupporter } from "../_shared/account.js";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";

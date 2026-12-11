@@ -18,7 +18,7 @@
 // shared secret from Vault in an x-cron-secret header, matched against the
 // PUSH_CRON_SECRET function secret.
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { dueNotices, noticesForPerson, buildMessage, playerAgeGroup, isQuietHour } from "../_shared/notice-push.js";
 import { deliver, vapidFromEnv } from "../_shared/webpush.js";
 

@@ -24,7 +24,7 @@
 // Required secrets: YOCO_WEBHOOK_SECRET (starts with "whsec_", from the
 // webhook's configuration in the Yoco Business Portal / Webhooks API).
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { verifyYocoWebhook } from "../_shared/yoco.js";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;

@@ -9,7 +9,7 @@
 // Guardian accounts are linked to players and are removed by the club, so
 // this only works for supporter accounts (approved, waiting or declined).
 
-import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";
 
