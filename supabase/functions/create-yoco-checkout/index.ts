@@ -25,6 +25,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { playerFinance } from "../_shared/billing.js";
+import { loadClubSeason, mapTiers } from "../_shared/season.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";
 import { resolveRequestedPlayerId } from "../_shared/resolve-player.js";
 import { YOCO_API_HOST } from "../_shared/yoco.js";
@@ -106,7 +107,7 @@ Deno.serve(async (req) => {
 
   // Identical fetch-and-map pattern to get-my-balance - do not re-derive
   // the balance math here, only reuse billing.js's playerFinance().
-  const [{ data: player, error: playerErr }, { data: statusLog }, { data: payments }, { data: tiers }] =
+  const [{ data: player, error: playerErr }, { data: statusLog }, { data: payments }, { data: tiers }, season] =
     await Promise.all([
       adminClient
         .from("players")
@@ -114,8 +115,9 @@ Deno.serve(async (req) => {
         .eq("id", playerId)
         .single(),
       adminClient.from("player_status_log").select("status, changed_at").eq("player_id", playerId),
-      adminClient.from("payments").select("amount").eq("player_id", playerId),
-      adminClient.from("tiers").select("id, name, monthly_fee"),
+      adminClient.from("payments").select("amount, date").eq("player_id", playerId),
+      adminClient.from("tiers").select("id, name, monthly_fee, season_fees"),
+      loadClubSeason(adminClient),
     ]);
 
   if (playerErr || !player) {
@@ -132,15 +134,11 @@ Deno.serve(async (req) => {
     active: player.active,
     documentsComplete: player.documents_complete,
     statusLog: (statusLog ?? []).map((s) => ({ status: s.status, changedAt: s.changed_at })),
-    payments: (payments ?? []).map((p) => ({ amount: p.amount })),
+    payments: (payments ?? []).map((p) => ({ amount: p.amount, date: p.date })),
   };
-  const mappedTiers = (tiers ?? []).map((t) => ({
-    id: t.id,
-    name: t.name,
-    monthlyFee: t.monthly_fee,
-  }));
+  const mappedTiers = mapTiers(tiers);
 
-  const finance = playerFinance(mappedPlayer, mappedTiers);
+  const finance = playerFinance(mappedPlayer, mappedTiers, new Date(), season);
 
   // Optional guardian-edited amount (see home.html's "Edit amount"
   // toggle) - lets someone pay a partial amount or pay ahead, instead of
