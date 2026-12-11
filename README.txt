@@ -1,6 +1,33 @@
 Garlandale FC Player Portal — COMPLETE build (notice targeting by age group)
 ================================================================================
 
+SEASONS: AGE GROUPS AND BALANCES MATCH THE CLUB APP (December 2026)
+--------------------------------------------------------------------------------
+  - Age groups now follow the club's current season (set in the club app,
+    Settings -> Season) and go by the player's age on 31 August of that
+    season, e.g. for 2027: born April 2014 -> U14, born October 2014 -> U12.
+    The portal used to have an older copy of this code that gave groups
+    like "U11"/"U13" and made 18-year-olds Seniors; it now uses exactly the
+    club app's billing.js, so a child shows in the same group in both, and
+    age-group notices, banners and fixtures reach the right families.
+  - Balance: Home shows "Brought forward from <last season>", "<season>
+    season fees" and "Paid this season" under the total, the same split as
+    the club app. Fees are per season, so a new season's fee never changes
+    what last season cost. Paying through the app still pays the total.
+
+To switch it on:
+  1. FIRST run migrations/2026-12-season-rollover.sql from the CLUB app in
+     the Supabase SQL Editor (it adds the season setting and per-season fees
+     these functions read).
+  2. Deploy the changed functions:
+       supabase functions deploy get-my-balance create-yoco-checkout get-my-players get-my-profile get-my-fixtures get-my-notices get-my-notice-count get-my-banners mark-notice-read
+  3. Deploy this app as usual (home.html changed).
+
+Files: home.html, supabase/functions/_shared/billing.js (+ billing.test.js),
+supabase/functions/_shared/season.js (new), the copies of billing.js in
+get-my-balance/, get-my-fixtures/, get-my-notice-count/, get-my-notices/,
+get-my-profile/, and the index.ts of the nine functions listed above.
+
 SECURITY FIXES, ROUND 1 (November 2026)
 --------------------------------------------------------------------------------
 Nothing changes for guardians or supporters.

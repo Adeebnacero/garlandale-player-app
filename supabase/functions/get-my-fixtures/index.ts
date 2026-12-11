@@ -22,6 +22,7 @@ import { saDate } from "../_shared/dates.js";
 import { approvedSupporter } from "../_shared/account.js";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { computeAgeGroup } from "../_shared/billing.js";
+import { loadClubSeason } from "../_shared/season.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";
 import { resolveRequestedPlayerId } from "../_shared/resolve-player.js";
 
@@ -94,6 +95,7 @@ Deno.serve(async (req) => {
   const playerId = resolved.playerId;
 
   const adminClient = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const season = await loadClubSeason(adminClient);
 
   const rl = await checkRateLimit(adminClient, userData.user.id, "get-my-fixtures");
   if (!rl.allowed) {
@@ -119,7 +121,7 @@ Deno.serve(async (req) => {
     });
   }
 
-  const myAgeGroup = (player.age_group_override || computeAgeGroup(player.dob)).trim().toLowerCase();
+  const myAgeGroup = (player.age_group_override || computeAgeGroup(player.dob, season.current)).trim().toLowerCase();
 
   const today = saDate(); // YYYY-MM-DD in South Africa (the function itself runs in UTC)
 

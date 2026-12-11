@@ -20,6 +20,7 @@ import { isForAgeGroup } from "../_shared/audience.js";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";
 import { computeAgeGroup } from "../_shared/billing.js";
+import { loadClubSeason } from "../_shared/season.js";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -86,6 +87,7 @@ Deno.serve(async (req) => {
   }
 
   const adminClient = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const season = await loadClubSeason(adminClient);
 
   const rl = await checkRateLimit(adminClient, userData.user.id, "get-my-notices");
   if (!rl.allowed) {
@@ -113,7 +115,7 @@ Deno.serve(async (req) => {
   const childMeta = players.map((p) => ({
     id: p.id,
     name: p.name,
-    ageGroup: (p.age_group_override || computeAgeGroup(p.dob)).trim().toLowerCase(),
+    ageGroup: (p.age_group_override || computeAgeGroup(p.dob, season.current)).trim().toLowerCase(),
   }));
 
   const { data: notices, error: noticesErr } = await adminClient

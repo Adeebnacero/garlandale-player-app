@@ -137,6 +137,7 @@
             <p class="balance-amount" id="balance-amount">—</p>
             <span class="pill" id="balance-pill">—</span>
             <p class="pill-reason" id="balance-reason"></p>
+            <div id="balance-breakdown" style="display:none; margin-top:10px; font-size:13px; color: var(--inkSoft); line-height:1.7;"></div>
             <p id="edit-amount-link" style="margin:8px 0 0; font-size:12px; color: var(--indigo); text-decoration:underline; cursor:pointer;">Edit amount</p>
             <div id="custom-amount-row" style="display:none; margin-top:10px;">
               <label for="custom-amount" style="display:block; font-size:12px; color: var(--inkSoft); margin-bottom:4px;">Amount to pay (R)</label>
@@ -482,6 +483,34 @@
       pill.style.background = style.bg;
       pill.style.color = style.fg;
       document.getElementById('balance-reason').textContent = body.reason;
+
+      // Earlier seasons' balance shown separately from this season's fees
+      // (same split as the club's own Subscriptions screen).
+      const breakdownEl = document.getElementById('balance-breakdown');
+      breakdownEl.replaceChildren();
+      if (typeof body.broughtForward === 'number' && body.season) {
+        const lines = [
+          [`Brought forward from ${body.season - 1}`, (body.broughtForward < 0 ? 'Credit ' : '') + money(body.broughtForward)],
+          [`${body.season} season fees`, money(body.seasonDue)],
+          ['Paid this season', money(body.seasonPaid)],
+        ];
+        for (const [label, value] of lines) {
+          const row = document.createElement('div');
+          row.style.display = 'flex';
+          row.style.justifyContent = 'space-between';
+          row.style.gap = '12px';
+          const l = document.createElement('span');
+          l.textContent = label;
+          const v = document.createElement('span');
+          v.textContent = value;
+          v.style.fontVariantNumeric = 'tabular-nums';
+          row.append(l, v);
+          breakdownEl.append(row);
+        }
+        breakdownEl.style.display = 'block';
+      } else {
+        breakdownEl.style.display = 'none';
+      }
 
       currentBalanceDue = body.balance;
       // A background refresh (post-payment retry) shouldn't yank a

@@ -19,6 +19,7 @@ import { approvedSupporter } from "../_shared/account.js";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";
 import { computeAgeGroup } from "../_shared/billing.js";
+import { loadClubSeason } from "../_shared/season.js";
 
 const SUPABASE_URL = Deno.env.get("SUPABASE_URL")!;
 const ANON_KEY = Deno.env.get("SUPABASE_ANON_KEY")!;
@@ -43,6 +44,7 @@ Deno.serve(async (req) => {
   const { data: playerIds, error: rpcErr } = await callerClient.rpc("current_player_ids");
   const isGuardian = !rpcErr && !!playerIds && playerIds.length > 0;
   const adminClient = createClient(SUPABASE_URL, SERVICE_ROLE_KEY);
+  const season = await loadClubSeason(adminClient);
   // Approved supporters see banners posted with "Also show to supporters".
   const isSupporter = !isGuardian && !!(await approvedSupporter(adminClient, userData.user.id));
   if (!isGuardian && !isSupporter) return json({ banners: [], shopNewId: null });
@@ -64,7 +66,7 @@ Deno.serve(async (req) => {
     return json({ error: "Could not load banners - please try again." }, 500);
   }
 
-  const ageGroups = (playersRes.data ?? []).map((p) => (p.age_group_override || computeAgeGroup(p.dob)).trim().toLowerCase());
+  const ageGroups = (playersRes.data ?? []).map((p) => (p.age_group_override || computeAgeGroup(p.dob, season.current)).trim().toLowerCase());
   const shopOpen = !!settingsRes.data?.shop_open;
   const candidates = isGuardian
     ? (bannersRes.data ?? [])

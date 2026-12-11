@@ -28,6 +28,7 @@
 import { createClient } from "npm:@supabase/supabase-js@2.119.0";
 import { buildCorsHeaders } from "../_shared/cors.js";
 import { playerFinance, complianceStatus, complianceReason } from "../_shared/billing.js";
+import { loadClubSeason, mapTiers } from "../_shared/season.js";
 import { checkRateLimit } from "../_shared/rate-limit.js";
 import { resolveRequestedPlayerId } from "../_shared/resolve-player.js";
 
@@ -90,7 +91,7 @@ Deno.serve(async (req) => {
   }
 
   // ---- Step 2: fetch the actual data, service-role, explicitly scoped ----
-  const [{ data: player, error: playerErr }, { data: statusLog }, { data: payments }, { data: tiers }] =
+  const [{ data: player, error: playerErr }, { data: statusLog }, { data: payments }, { data: tiers }, season] =
     await Promise.all([
       adminClient
         .from("players")
@@ -98,8 +99,9 @@ Deno.serve(async (req) => {
         .eq("id", playerId)
         .single(),
       adminClient.from("player_status_log").select("status, changed_at").eq("player_id", playerId),
-      adminClient.from("payments").select("amount").eq("player_id", playerId),
-      adminClient.from("tiers").select("id, name, monthly_fee"),
+      adminClient.from("payments").select("amount, date").eq("player_id", playerId),
+      adminClient.from("tiers").select("id, name, monthly_fee, season_fees"),
+      loadClubSeason(adminClient),
     ]);
 
   if (playerErr || !player) {
@@ -117,17 +119,13 @@ Deno.serve(async (req) => {
     active: player.active,
     documentsComplete: player.documents_complete,
     statusLog: (statusLog ?? []).map((s) => ({ status: s.status, changedAt: s.changed_at })),
-    payments: (payments ?? []).map((p) => ({ amount: p.amount })),
+    payments: (payments ?? []).map((p) => ({ amount: p.amount, date: p.date })),
   };
-  const mappedTiers = (tiers ?? []).map((t) => ({
-    id: t.id,
-    name: t.name,
-    monthlyFee: t.monthly_fee,
-  }));
+  const mappedTiers = mapTiers(tiers);
 
-  const finance = playerFinance(mappedPlayer, mappedTiers);
-  const status = complianceStatus(mappedPlayer, mappedTiers);
-  const reason = complianceReason(mappedPlayer, mappedTiers);
+  const finance = playerFinance(mappedPlayer, mappedTiers, new Date(), season);
+  const status = complianceStatus(mappedPlayer, mappedTiers, new Date(), season);
+  const reason = complianceReason(mappedPlayer, mappedTiers, new Date(), season);
 
   return new Response(
     JSON.stringify({
@@ -136,6 +134,12 @@ Deno.serve(async (req) => {
       due: finance.due,
       paid: finance.paid,
       balance: finance.balance,
+      // Balance split, same as the club app's Subscriptions screen.
+      season: finance.season,
+      seasonStartedOn: finance.seasonStartedOn,
+      broughtForward: finance.broughtForward,
+      seasonDue: finance.seasonDue,
+      seasonPaid: finance.seasonPaid,
       status,
       reason,
     }),

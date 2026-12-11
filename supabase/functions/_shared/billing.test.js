@@ -55,43 +55,62 @@ function assertClose(actual, expected, msg = "") {
 const d = (s) => new Date(s + "T00:00:00Z");
 
 // ---------------------------------------------------------------------------
-// computeAgeGroup - the 31 August cutoff
+// computeAgeGroup - age on 31 August of the club's current season
 // ---------------------------------------------------------------------------
 
-Deno.test("computeAgeGroup: before the Aug 31 cutoff uses the current year", () => {
-  // Born May 2015, today is June 2024 (before the cutoff) -> cutoff year
-  // is 2024 itself -> age 9 -> U9.
-  assertEqual(computeAgeGroup("2015-05-01", d("2024-06-01")), "U9");
+Deno.test("computeAgeGroup: uses the age on 31 August of the season", () => {
+  // 12 in January, 13 in April -> 13 by 31 Aug 2027 -> U14
+  assertEqual(computeAgeGroup("2014-04-15", 2027), "U14");
+  // turns 13 in October -> still 12 on 31 Aug 2027 -> U12
+  assertEqual(computeAgeGroup("2014-10-15", 2027), "U12");
 });
 
-Deno.test("computeAgeGroup: on/after the Aug 31 cutoff rolls to next season's year", () => {
-  // Same birth date, but today is September 2024 (past the cutoff) ->
-  // cutoff year rolls to 2025 -> age 10 -> U10.
-  assertEqual(computeAgeGroup("2015-05-01", d("2024-09-01")), "U10");
+Deno.test("computeAgeGroup: 31 August and 1 September birthdays fall either side", () => {
+  assertEqual(computeAgeGroup("2017-08-31", 2027), "U10");
+  assertEqual(computeAgeGroup("2017-09-01", 2027), "U9");
 });
 
-Deno.test("computeAgeGroup: exactly on the cutoff date (Aug 31) still uses the current year", () => {
-  // getUTCMonth() >= 8 (September, 0-indexed) is what rolls the year -
-  // Aug 31 is month 7, so it does NOT roll yet.
-  assertEqual(computeAgeGroup("2015-08-31", d("2024-08-31")), "U9");
+Deno.test("computeAgeGroup: moves only when the season changes", () => {
+  assertEqual(computeAgeGroup("2017-05-01", 2026), "U9");
+  assertEqual(computeAgeGroup("2017-05-01", 2027), "U10");
 });
 
-Deno.test("computeAgeGroup: September 1 is the first day the cutoff has rolled", () => {
-  assertEqual(computeAgeGroup("2015-09-01", d("2024-09-01")), "U10");
-});
-
-Deno.test("computeAgeGroup: 18+ is always Seniors", () => {
-  assertEqual(computeAgeGroup("2000-01-01", d("2024-06-01")), "Seniors");
+Deno.test("computeAgeGroup: the club's groups, two-year bands from U12", () => {
+  const born = (age) => `${2027 - age}-03-01`;
+  assertEqual(computeAgeGroup(born(10), 2027), "U10");
+  assertEqual(computeAgeGroup(born(11), 2027), "U12");
+  assertEqual(computeAgeGroup(born(13), 2027), "U14");
+  assertEqual(computeAgeGroup(born(18), 2027), "U18");
+  assertEqual(computeAgeGroup(born(19), 2027), "Seniors");
+  assertEqual(computeAgeGroup(born(40), 2027), "O40");
 });
 
 Deno.test("computeAgeGroup: age 0 or negative (future/newborn edge) is Unassigned", () => {
-  assertEqual(computeAgeGroup("2024-01-01", d("2024-06-01")), "Unassigned");
+  assertEqual(computeAgeGroup("2027-01-01", 2026), "Unassigned");
 });
 
 Deno.test("computeAgeGroup: missing or invalid dob is Unassigned, not a thrown error", () => {
-  assertEqual(computeAgeGroup(null), "Unassigned");
-  assertEqual(computeAgeGroup(""), "Unassigned");
-  assertEqual(computeAgeGroup("not-a-date"), "Unassigned");
+  assertEqual(computeAgeGroup(null, 2026), "Unassigned");
+  assertEqual(computeAgeGroup("", 2026), "Unassigned");
+  assertEqual(computeAgeGroup("not-a-date", 2026), "Unassigned");
+});
+
+// ---------------------------------------------------------------------------
+// Per-season fees and the brought-forward split
+// ---------------------------------------------------------------------------
+
+Deno.test("playerFinance: each season billed at its own fee, brought forward split out", () => {
+  const tiers = [{ id: "t1", name: "Junior", monthlyFee: 300, seasonFees: { 2026: 250, 2027: 300 } }];
+  const player = {
+    tierId: "t1", joinDate: "2026-01-01", statusLog: [],
+    payments: [{ amount: 1500, date: "2026-05-01" }, { amount: 300, date: "2026-12-20" }, { amount: 600, date: "2027-02-01" }],
+  };
+  const fin = playerFinance(player, tiers, d("2027-03-15"), { current: 2027, startedOn: "2026-12-11" });
+  assertEqual(fin.due, 10 * 250 + 3 * 300);
+  assertEqual(fin.broughtForward, 2500 - 1500);
+  assertEqual(fin.seasonDue, 900);
+  assertEqual(fin.seasonPaid, 900);
+  assertEqual(fin.broughtForward + fin.seasonDue - fin.seasonPaid, fin.balance);
 });
 
 // ---------------------------------------------------------------------------
