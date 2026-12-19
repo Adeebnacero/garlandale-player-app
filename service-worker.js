@@ -15,7 +15,7 @@
 //
 // CACHE_NAME is bumped whenever this file itself changes, which forces
 // old cached entries to be discarded (see the "activate" handler below).
-const CACHE_NAME = "garlandale-player-app-v22";
+const CACHE_NAME = "garlandale-player-app-v23";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -40,6 +40,7 @@ const APP_SHELL = [
   "./styles.css",
   "./config.js",
   "./cache.js",
+  "./vendor/supabase-js-2.45.4.js",
   "./manifest.json",
   "./images/crest.png",
   "./icons/favicon.png",
@@ -108,13 +109,19 @@ self.addEventListener("fetch", (event) => {
     fetch(event.request)
       .then((response) => {
         // Got a real response - cache a copy for offline use, then return it.
-        const responseClone = response.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, responseClone));
+        // Only successful same-site pages are kept, and under their address
+        // without the ?query part, so an error page is never shown offline
+        // and links like home.html?payment=success don't pile up copies.
+        if (response.ok && response.type === "basic") {
+          const responseClone = response.clone();
+          const key = url.origin + url.pathname;
+          caches.open(CACHE_NAME).then((cache) => cache.put(key, responseClone));
+        }
         return response;
       })
       .catch(() => {
         // Network failed (offline) - fall back to whatever's cached.
-        return caches.match(event.request);
+        return caches.match(event.request, { ignoreSearch: true });
       })
   );
 });

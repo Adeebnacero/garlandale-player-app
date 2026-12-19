@@ -1,6 +1,43 @@
 Garlandale FC Player Portal — COMPLETE build (notice targeting by age group)
 ================================================================================
 
+SECURITY FIXES, ROUND 2 (December 2026)
+--------------------------------------------------------------------------------
+Nothing changes for guardians or supporters, and nothing on the server
+changes (no functions to deploy, no SQL to run).
+  - The Supabase library is now part of the app (vendor/
+    supabase-js-2.45.4.js) instead of being downloaded from esm.sh on every
+    visit. If esm.sh were ever hacked, it could have read people's logins.
+  - vercel.json now sends browser security headers: a Content Security
+    Policy (pages may only load scripts from this site and Vercel Analytics,
+    and only talk to this Supabase project), plus protection against the
+    app being shown inside another website (clickjacking).
+    If you add a new outside service (a new font, map, payment widget or
+    script), add its address to the Content-Security-Policy in vercel.json
+    or the browser will block it.
+  - Offline cache only keeps pages that loaded properly, saved without the
+    ?query part. Offline cache is now v23.
+  - .DS_Store removed (and ignored), and a warning added to
+    supabase/migrations/0003_fix_multi_child_rls.sql: the live database no
+    longer has players_update_own, and it must not come back.
+
+To switch it on: deploy this app as usual (full rebuild - keep vercel.json
+and the vendor/ folder). Then check: sign in on gfcplayers.co.za, open
+Home, Shop, Payment history, a fixture's map and the Pay button. If
+something is blocked, the browser console says "Content Security Policy".
+
+Upgrading supabase-js later (on purpose, not automatically):
+  npm i @supabase/supabase-js@<version> esbuild
+  echo "export { createClient } from '@supabase/supabase-js';" > entry.mjs
+  npx esbuild entry.mjs --bundle --format=esm --platform=browser --minify \
+    --outfile=vendor/supabase-js-<version>.js
+then change the import line in every page and the file name in
+service-worker.js, and bump the cache version.
+
+Files: vercel.json (new), vendor/supabase-js-2.45.4.js (new), .gitignore
+(new), service-worker.js (v23), the import line in every page and in
+reset.js, shop.js and signup.js, supabase/migrations/0003 (comment only).
+
 SEASONS: AGE GROUPS AND BALANCES MATCH THE CLUB APP (December 2026)
 --------------------------------------------------------------------------------
   - Age groups now follow the club's current season (set in the club app,
