@@ -74,7 +74,7 @@
   // new is ever hidden. Guardians with messages about more than one child
   // get All / child buttons at the top. Grouping: messages-view.js.
   import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
-  import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+  import { createClient } from './vendor/supabase-js-2.45.4.js';
   import {
     registerServiceWorker, getSessionOrTimeout, showSessionCheckError,
     setupNavigationFeedback, setupStickyHeader, escapeHtml, markMessagesNavRead,

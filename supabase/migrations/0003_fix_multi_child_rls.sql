@@ -1,5 +1,13 @@
 -- 0003_fix_multi_child_rls.sql
 --
+-- OUT OF DATE (checked against the live database, 19 December 2026):
+-- players_update_own no longer exists there, and guardians must NOT get
+-- an UPDATE rule on players - update-my-profile writes contact details
+-- with the service-role key, and a direct rule would let a guardian change
+-- billing fields (tier_id, billing_start_date, active, ...). Do not run
+-- this file again or copy the players_update_own part into a new one.
+-- The live rules are managed from the Club Management repo.
+--
 -- Closes out STEP 5 of 0001_multi_child_guardian_access.sql. Rewrites
 -- every policy still on the old single-child current_player_id() to use
 -- current_player_ids() (SETOF uuid, sourced from guardian_players)

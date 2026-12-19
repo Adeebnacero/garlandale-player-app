@@ -14,7 +14,7 @@
 // always re-checked by the server at checkout (create-store-checkout).
 
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { createClient } from './vendor/supabase-js-2.45.4.js';
 import { cachedFetch } from './cache.js';
 import {
   registerServiceWorker, setupDrawer, setupRefreshAndSignOut, loadNoticeBadge, loadActiveStatus,

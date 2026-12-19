@@ -14,7 +14,7 @@
 // same test the invite relies on.
 
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
-import { createClient } from 'https://esm.sh/@supabase/supabase-js@2.45.4';
+import { createClient } from './vendor/supabase-js-2.45.4.js';
 import { escapeHtml } from './page-shared.js';
 import { checkNewPassword, friendlyPasswordError, MIN_PASSWORD } from './password.js';
 
